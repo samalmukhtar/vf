@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حساب الجمل وجداول الضرب التفاعلي</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            padding: 0;
+            background-color: #1a1a2e;
+            direction: rtl;
+            min-height: 100vh;
+            overflow: hidden;
+            cursor: default;
+            user-select: none;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(28, 58, 84, 0.7) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(44, 62, 80, 0.7) 0%, transparent 20%);
+        }
+        
+        body.grabbing {
+            cursor: grabbing;
+        }
+        
+        .container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 90%;
+            max-width: 1200px;
+            height: auto;
+            transform-origin: center;
+            transition: transform 0.1s ease-out;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: visible;
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--secondary-color);
+            font-size: 2.2rem;
+        }
+        
+        /* تنسيقات أزرار الجداول */
+        .table-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .table-btn {
+            padding: 12px 18px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            min-width: 140px;
+        }
+        
+        .table-btn:hover {
+            background-color: var(--dark-color);
+            transform: translateY(-2px);
+        }
+        
+        .table-btn.active {
+            background-color: var(--dark-color);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* تنسيقات التحكم في العرض */
+        .display-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .display-btn {
+            padding: 10px 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .display-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .display-btn.active {
+            background-color: var(--accent-color);
+        }
+        
+        /* تنسيقات التحكم في حجم الجدول */
+        .size-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .size-input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 120px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        /* تنسيقات إدخال الجدول المحدد */
+        .specific-table-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .specific-table-input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 120px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        /* تنسيقات استنطاق الحروف */
+        .letter-speech-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .letter-speech-input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 120px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        /* تنسيقات استنطاق الأرقام */
+        .number-speech-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .number-speech-input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 120px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        /* تنسيقات جداول الضرب */
+        .multiplication-section {
+            margin-bottom: 30px;
+            width: 100%;
+            overflow: visible;
+        }
+        
+        .multiplication-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .multiplication-controls button {
+            padding: 10px 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .multiplication-controls button:hover {
+            background-color: #2980b9;
+        }
+        
+        .multiplication-table {
+            display: grid;
+            gap: 2px;
+            margin-bottom: 20px;
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            width: 100%;
+        }
+        
+        .cell {
+            padding: 15px;
+            text-align: center;
+            background-color: white;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            min-width: 50px;
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+        }
+        
+        .cell:hover {
+            background-color: var(--light-color);
+            transform: scale(1.05);
+        }
+        
+        .cell-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+        
+        .cell-letter {
+            font-size: 1rem;
+            color: var(--accent-color);
+            font-weight: normal;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .row-header {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .highlight {
+            background-color: var(--accent-color);
+            color: white;
+            transition: background-color 0.3s;
+        }
+        
+        .highlight .cell-letter {
+            color: white;
+        }
+        
+        /* تنسيقات نافذة البوب أب */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            border: 3px solid var(--primary-color);
+            max-width: 90%;
+            width: 500px;
+        }
+        
+        .popup-content {
+            text-align: center;
+        }
+        
+        .popup h3 {
+            margin-top: 0;
+            color: var(--dark-color);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--dark-color);
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        /* تنسيقات قسم حساب الجمل */
+        .abjad-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .abjad-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .abjad-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .abjad-input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 150px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .abjad-btn {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .abjad-btn:hover {
+            background-color: var(--dark-color);
+        }
+        
+        .abjad-result {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        /* تنسيقات قسم التمرين */
+        .practice-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .practice-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .practice-question {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .practice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .practice-input {
+            padding: 12px;
+            font-size: 1.2rem;
+            width: 120px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .practice-btn {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .practice-btn:hover {
+            background-color: var(--dark-color);
+        }
+        
+        .result {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.3rem;
+            padding: 10px;
+        }
+        
+        .correct {
+            color: #27ae60;
+        }
+        
+        .incorrect {
+            color: #e74c3c;
+        }
+        
+        /* تنسيقات قسم استخراج الجداول */
+        .export-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .export-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .export-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .export-select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            min-width: 150px;
+        }
+        
+        .exported-table {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            display: none;
+            overflow-x: auto;
+            width: 100%;
+        }
+        
+        /* تنسيقات قسم جدول الحروف */
+        .abjad-table-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .abjad-table-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .abjad-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .abjad-table th, .abjad-table td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .abjad-table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .abjad-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        /* تنسيقات قسم استنطاق الأرقام */
+        .number-speech-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .number-speech-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .speech-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .speech-btn {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .speech-btn:hover {
+            background-color: var(--dark-color);
+        }
+        
+        .speech-btn.active {
+            background-color: var(--accent-color);
+        }
+        
+        /* تنسيقات قسم جدول قراءة الأرقام */
+        .number-reading-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .number-reading-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .number-reading-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .number-reading-table th, .number-reading-table td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .number-reading-table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .number-reading-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        /* تنسيقات للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                width: 95%;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .table-btn {
+                min-width: 120px;
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .cell {
+                padding: 10px;
+                min-width: 40px;
+                font-size: 1rem;
+                min-height: 70px;
+            }
+            
+            .cell-number {
+                font-size: 1.1rem;
+            }
+            
+            .cell-letter {
+                font-size: 0.9rem;
+            }
+            
+            .abjad-input, .size-input, .specific-table-input, .letter-speech-input, .practice-input {
+                width: 120px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .table-btn {
+                min-width: 100px;
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .cell {
+                padding: 8px;
+                min-width: 35px;
+                font-size: 0.9rem;
+                min-height: 60px;
+            }
+            
+            .cell-number {
+                font-size: 1rem;
+            }
+            
+            .cell-letter {
+                font-size: 0.8rem;
+            }
+            
+            .multiplication-controls button {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .abjad-input, .size-input, .specific-table-input, .letter-speech-input, .practice-input {
+                width: 100px;
+            }
+        }
+        
+        /* تنسيقات التحكم في التكبير */
+        .zoom-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+        
+        .zoom-btn {
+            padding: 10px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .zoom-btn:hover {
+            background-color: var(--dark-color);
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .zoom-level {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 5px;
+            color: var(--primary-color);
+        }
+        
+        /* تنسيقات قسم استنطاق الأرقام الجديد */
+        .number-sequence-section {
+            background-color: var(--light-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 30px;
+            width: 100%;
+        }
+        
+        .number-sequence-section h2 {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+        
+        .sequence-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .sequence-input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 150px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .sequence-table {
+            display: grid;
+            gap: 2px;
+            margin-bottom: 20px;
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <h1>نظام حساب الجمل وجداول الضرب التفاعلي</h1>
+        
+        <!-- أزرار اختيار الجدول -->
+        <div class="table-selector">
+            <button class="table-btn active" onclick="showTable(10)">جدول الضرب الأساسي</button>
+            <button class="table-btn" onclick="showTable(12)">جدول الضرب إلى 12</button>
+            <button class="table-btn" onclick="showTable(15)">جدول الضرب إلى 15</button>
+            <button class="table-btn" onclick="showAbjadCalculator()">حاسبة حساب الجمل</button>
+            <button class="table-btn" onclick="showAbjadTable()">جدول الحروف أبجد</button>
+            <button class="table-btn" onclick="showNumberReadingTable()">جدول قراءة الأرقام</button>
+            <button class="table-btn" onclick="showNumberSequence()">استنطاق الأرقام</button>
+        </div>
+        
+        <!-- أزرار التحكم في العرض -->
+        <div class="display-controls">
+            <button id="displayNumbers" class="display-btn active" onclick="setDisplayMode('numbers')">عرض الأرقام فقط</button>
+            <button id="displayLetters" class="display-btn" onclick="setDisplayMode('letters')">عرض الحروف فقط</button>
+            <button id="displayBoth" class="display-btn" onclick="setDisplayMode('both')">عرض الاثنين معاً</button>
+            <button id="speechToggle" class="display-btn" onclick="toggleSpeech()">تفعيل استنطاق الأرقام</button>
+        </div>
+        
+        <!-- التحكم في حجم الجدول -->
+        <div class="size-controls">
+            <input type="number" id="tableSizeInput" class="size-input" placeholder="حجم الجدول (1-100)" min="1" max="100" value="10">
+            <button class="abjad-btn" onclick="createCustomTable()">إنشاء الجدول الكامل</button>
+            <button class="abjad-btn" onclick="quickSizes()">جداول سريعة</button>
+        </div>
+        
+        <!-- إدخال الجدول المحدد -->
+        <div class="specific-table-controls">
+            <input type="number" id="specificTableInput" class="specific-table-input" placeholder="رقم الجدول (1-100)" min="1" max="100" value="5">
+            <button class="abjad-btn" onclick="showSpecificTable()">عرض جدول محدد</button>
+            <button class="abjad-btn" onclick="highlightSpecificTable()">تحديد الجدول</button>
+        </div>
+        
+        <!-- استنطاق الحروف -->
+        <div class="letter-speech-controls">
+            <input type="number" id="letterSpeechInput" class="letter-speech-input" placeholder="أدخل رقم للتحويل" min="1" value="1000">
+            <button class="abjad-btn" onclick="convertToLetters()">تحويل إلى حروف</button>
+            <button class="abjad-btn" onclick="toggleLetterDisplay()">تفعيل/إلغاء عرض الحروف</button>
+        </div>
+        
+        <!-- التحكم في التكبير والتحريك -->
+        <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomOut()">تصغير -</button>
+            <button class="zoom-btn" onclick="resetZoom()">إعادة التعيين</button>
+            <button class="zoom-btn" onclick="zoomIn()">تكبير +</button>
+        </div>
+        <div class="zoom-level" id="zoomLevel">مستوى التكبير: 100%</div>
+        <div class="instructions">يمكنك سحب المحتوى بالماوس للتحريك في جميع الاتجاهات</div>
+        
+        <!-- قسم جداول الضرب -->
+        <div class="multiplication-section" id="multiplicationSection">
+            <div class="multiplication-controls">
+                <button onclick="highlightTable(2)">جدول 2</button>
+                <button onclick="highlightTable(3)">جدول 3</button>
+                <button onclick="highlightTable(4)">جدول 4</button>
+                <button onclick="highlightTable(5)">جدول 5</button>
+                <button onclick="highlightTable(6)">جدول 6</button>
+                <button onclick="highlightTable(7)">جدول 7</button>
+                <button onclick="highlightTable(8)">جدول 8</button>
+                <button onclick="highlightTable(9)">جدول 9</button>
+                <button onclick="highlightTable(10)">جدول 10</button>
+                <button onclick="highlightTable(11)">جدول 11</button>
+                <button onclick="highlightTable(12)">جدول 12</button>
+                <button onclick="resetHighlight()">إعادة تعيين</button>
+            </div>
+            
+            <div class="multiplication-table" id="multiplicationTable">
+                <!-- سيتم ملء الجدول بواسطة JavaScript -->
+            </div>
+        </div>
+        
+        <!-- قسم حاسبة الجمل -->
+        <div class="abjad-section" id="abjadSection" style="display: none;">
+            <h2>حاسبة حساب الجمل (أبجد هوز)</h2>
+            <div class="abjad-controls">
+                <input type="number" class="abjad-input" id="abjadNumber" placeholder="أدخل رقم" min="1" max="1000" value="14">
+                <button class="abjad-btn" onclick="calculateAbjad()">احسب</button>
+            </div>
+            <div class="abjad-result" id="abjadResult"></div>
+        </div>
+        
+        <!-- قسم جدول الحروف أبجد -->
+        <div class="abjad-table-section" id="abjadTableSection" style="display: none;">
+            <h2>جدول حساب الجمل (أبجد هوز)</h2>
+            <table class="abjad-table" id="abjadTable">
+                <!-- سيتم ملء الجدول بواسطة JavaScript -->
+            </table>
+        </div>
+        
+        <!-- قسم جدول قراءة الأرقام -->
+        <div class="number-reading-section" id="numberReadingSection" style="display: none;">
+            <h2>جدول قراءة الأرقام العربية</h2>
+            <table class="number-reading-table" id="numberReadingTable">
+                <!-- سيتم ملء الجدول بواسطة JavaScript -->
+            </table>
+        </div>
+        
+        <!-- قسم استنطاق الأرقام الجديد -->
+        <div class="number-sequence-section" id="numberSequenceSection" style="display: none;">
+            <h2>استنطاق الأرقام</h2>
+            <div class="sequence-controls">
+                <input type="number" class="sequence-input" id="sequenceStart" placeholder="من رقم" min="1" value="1">
+                <input type="number" class="sequence-input" id="sequenceEnd" placeholder="إلى رقم" min="1" value="10">
+                <input type="number" class="sequence-input" id="sequenceColumns" placeholder="عدد الأعمدة" min="1" max="20" value="5">
+                <button class="abjad-btn" onclick="generateNumberSequence()">إنشاء التسلسل</button>
+                <button class="abjad-btn" onclick="speakSequence()">استنطاق التسلسل</button>
+            </div>
+            <div class="sequence-table" id="sequenceTable">
+                <!-- سيتم ملء الجدول بواسطة JavaScript -->
+            </div>
+        </div>
+        
+        <!-- قسم استخراج الجداول -->
+        <div class="export-section">
+            <h2>استخراج جداول الضرب</h2>
+            <div class="export-controls">
+                <select class="export-select" id="exportType">
+                    <option value="5">خماسي</option>
+                    <option value="6">سداسي</option>
+                    <option value="7">سباعي</option>
+                    <option value="8">ثماني</option>
+                    <option value="9">تساعي</option>
+                    <option value="10">عشاري</option>
+                    <option value="12">إثنا عشري</option>
+                    <option value="15">خمسة عشر</option>
+                </select>
+                <button class="abjad-btn" onclick="exportTable()">استخراج الجدول</button>
+                <button class="abjad-btn" onclick="printTable()">طباعة الجدول</button>
+            </div>
+            <div class="exported-table" id="exportedTable">
+                <!-- سيتم ملء الجدول المستخرج هنا -->
+            </div>
+        </div>
+        
+        <!-- قسم التمرين -->
+        <div class="practice-section">
+            <h2>تمرين على جدول الضرب</h2>
+            <div class="practice-question" id="question">ما هو ناتج ضرب <span id="num1">5</span> × <span id="num2">3</span>؟</div>
+            <div class="practice-controls">
+                <input type="number" id="answer" class="practice-input" placeholder="الإجابة">
+                <button class="practice-btn" onclick="checkAnswer()">تحقق</button>
+            </div>
+            <div class="result" id="result"></div>
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="practice-btn" onclick="generateQuestion()">سؤال جديد</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة البوب أب -->
+    <div class="overlay" id="overlay" onclick="closePopup()"></div>
+    <div class="popup" id="popup">
+        <button class="popup-close" onclick="closePopup()">×</button>
+        <div class="popup-content">
+            <h3 id="popupTitle">جدول الضرب</h3>
+            <p id="popupContent"></p>
+            <div id="abjadCalculation" style="margin-top: 15px; padding: 10px; background-color: #f8f9fa; border-radius: 5px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // المتغيرات العامة
+        let currentTableSize = 10;
+        let num1, num2;
+        let speechEnabled = false;
+        let displayMode = 'numbers'; // 'numbers' أو 'letters' أو 'both'
+        let letterDisplayEnabled = false;
+        
+        // متغيرات التحريك والتكبير
+        let isDragging = false;
+        let startX, startY;
+        let posX = 0;
+        let posY = 0;
+        let scale = 1;
+        const MIN_SCALE = 0.3;
+        const MAX_SCALE = 5;
+        
+        // خريطة حساب الجمل (أبجد هوز)
+        const abjadMap = {
+            'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1,
+            'ب': 2,
+            'ج': 3,
+            'د': 4,
+            'ه': 5, 'ة': 5,
+            'و': 6,
+            'ز': 7,
+            'ح': 8,
+            'ط': 9,
+            'ي': 10, 'ى': 10,
+            'ك': 20,
+            'ل': 30,
+            'م': 40,
+            'ن': 50,
+            'س': 60,
+            'ع': 70,
+            'ف': 80,
+            'ص': 90,
+            'ق': 100,
+            'ر': 200,
+            'ش': 300,
+            'ت': 400,
+            'ث': 500,
+            'خ': 600,
+            'ذ': 700,
+            'ض': 800,
+            'ظ': 900,
+            'غ': 1000
+        };
+        
+        // خريطة عكسية للأرقام إلى الحروف
+        const reverseAbjadMap = {
+            1: 'أ',
+            2: 'ب',
+            3: 'ج',
+            4: 'د',
+            5: 'ه',
+            6: 'و',
+            7: 'ز',
+            8: 'ح',
+            9: 'ط',
+            10: 'ي',
+            20: 'ك',
+            30: 'ل',
+            40: 'م',
+            50: 'ن',
+            60: 'س',
+            70: 'ع',
+            80: 'ف',
+            90: 'ص',
+            100: 'ق',
+            200: 'ر',
+            300: 'ش',
+            400: 'ت',
+            500: 'ث',
+            600: 'خ',
+            700: 'ذ',
+            800: 'ض',
+            900: 'ظ',
+            1000: 'غ'
+        };
+        
+        // خريطة قراءة الأرقام العربية
+        const numberReadingMap = {
+            0: "صفر",
+            1: "واحد",
+            2: "اثنان",
+            3: "ثلاثة",
+            4: "أربعة",
+            5: "خمسة",
+            6: "ستة",
+            7: "سبعة",
+            8: "ثمانية",
+            9: "تسعة",
+            10: "عشرة",
+            11: "أحد عشر",
+            12: "اثنا عشر",
+            13: "ثلاثة عشر",
+            14: "أربعة عشر",
+            15: "خمسة عشر",
+            16: "ستة عشر",
+            17: "سبعة عشر",
+            18: "ثمانية عشر",
+            19: "تسعة عشر",
+            20: "عشرون",
+            30: "ثلاثون",
+            40: "أربعون",
+            50: "خمسون",
+            60: "ستون",
+            70: "سبعون",
+            80: "ثمانون",
+            90: "تسعون",
+            100: "مائة",
+            200: "مئتان",
+            1000: "ألف"
+        };
+        
+        // تحويل الرقم إلى حروف حساب الجمل
+        function numberToLetters(number) {
+            if (number === 0) return "صفر";
+            
+            let result = "";
+            let remaining = number;
+            
+            // فرز المفاتيح ترتيباً تنازلياً
+            const sortedKeys = Object.keys(reverseAbjadMap).map(Number).sort((a, b) => b - a);
+            
+            for (const value of sortedKeys) {
+                if (remaining >= value) {
+                    const count = Math.floor(remaining / value);
+                    remaining %= value;
+                    
+                    for (let i = 0; i < count; i++) {
+                        // إضافة الحرف في البداية لقراءة من اليمين لليسار
+                        result = reverseAbjadMap[value] + result;
+                    }
+                }
+            }
+            
+            return result;
+        }
+        
+        // تعيين وضع العرض (أرقام أو حروف أو الاثنين)
+        function setDisplayMode(mode) {
+            displayMode = mode;
+            
+            // تحديث الأزرار النشطة
+            document.getElementById('displayNumbers').classList.toggle('active', mode === 'numbers');
+            document.getElementById('displayLetters').classList.toggle('active', mode === 'letters');
+            document.getElementById('displayBoth').classList.toggle('active', mode === 'both');
+            
+            // إعادة إنشاء الجدول الحالي
+            createTable(currentTableSize);
+        }
+        
+        // تفعيل/إلغاء عرض الحروف
+        function toggleLetterDisplay() {
+            letterDisplayEnabled = !letterDisplayEnabled;
+            createTable(currentTableSize);
+        }
+        
+        // تحويل رقم إلى حروف
+        function convertToLetters() {
+            const input = document.getElementById('letterSpeechInput');
+            const number = parseInt(input.value);
+            
+            if (isNaN(number) || number < 1) {
+                alert("الرجاء إدخال رقم صحيح أكبر من 0");
+                input.focus();
+                return;
+            }
+            
+            const result = numberToLetters(number);
+            alert(`الرقم ${number} بالحروف: ${result}`);
+        }
+        
+        // إنشاء جدول الضرب الأساسي
+        function createTable(size) {
+            const table = document.getElementById('multiplicationTable');
+            table.innerHTML = '';
+            
+            // تحديد عدد الأعمدة بناءً على حجم الجدول
+            const gridSize = size + 1;
+            table.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            
+            // إنشاء الصف الأول (الرؤوس)
+            for (let i = 0; i <= size; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell header';
+                if (i === 0) {
+                    cell.textContent = '×';
+                } else {
+                    if (displayMode === 'numbers') {
+                        cell.textContent = i;
+                    } else if (displayMode === 'letters') {
+                        cell.textContent = numberToLetters(i);
+                    } else {
+                        cell.innerHTML = `<div class="cell-number">${i}</div><div class="cell-letter">${numberToLetters(i)}</div>`;
+                    }
+                }
+                table.appendChild(cell);
+            }
+            
+            // إنشاء بقية الصفوف
+            for (let i = 1; i <= size; i++) {
+                // رأس الصف
+                const rowHeader = document.createElement('div');
+                rowHeader.className = 'cell row-header';
+                if (displayMode === 'numbers') {
+                    rowHeader.textContent = i;
+                } else if (displayMode === 'letters') {
+                    rowHeader.textContent = numberToLetters(i);
+                } else {
+                    rowHeader.innerHTML = `<div class="cell-number">${i}</div><div class="cell-letter">${numberToLetters(i)}</div>`;
+                }
+                table.appendChild(rowHeader);
+                
+                // خلايا الصف
+                for (let j = 1; j <= size; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    const value = i * j;
+                    
+                    if (displayMode === 'numbers') {
+                        cell.textContent = value;
+                    } else if (displayMode === 'letters') {
+                        cell.textContent = numberToLetters(value);
+                    } else {
+                        cell.innerHTML = `<div class="cell-number">${value}</div><div class="cell-letter">${numberToLetters(value)}</div>`;
+                    }
+                    
+                    cell.id = `cell-${i}-${j}`;
+                    cell.onclick = function() {
+                        showMultiplication(i, j);
+                        if (speechEnabled) {
+                            speakNumber(value);
+                        }
+                    };
+                    table.appendChild(cell);
+                }
+            }
+        }
+        
+        // إنشاء جدول مخصص
+        function createCustomTable() {
+            const sizeInput = document.getElementById('tableSizeInput');
+            let size = parseInt(sizeInput.value);
+            
+            // التحقق من صحة الرقم المدخل
+            if (isNaN(size) || size < 1 || size > 100) {
+                alert("الرجاء إدخال رقم صحيح بين 1 و 100");
+                sizeInput.focus();
+                return;
+            }
+            
+            currentTableSize = size;
+            createTable(size);
+            
+            // تحديث أزرار التحديد
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // إظهار قسم جداول الضرب
+            document.getElementById('abjadSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'none';
+            document.getElementById('multiplicationSection').style.display = 'block';
+        }
+        
+        // عرض جدول محدد
+        function showSpecificTable() {
+            const specificInput = document.getElementById('specificTableInput');
+            const tableNumber = parseInt(specificInput.value);
+            
+            if (isNaN(tableNumber) || tableNumber < 1 || tableNumber > 100) {
+                alert("الرجاء إدخال رقم صحيح بين 1 و 100");
+                specificInput.focus();
+                return;
+            }
+            
+            // إنشاء جدول يظهر فقط الجدول المحدد
+            const table = document.getElementById('multiplicationTable');
+            table.innerHTML = '';
+            
+            // إنشاء جدول مكون من صفين فقط (الرأس والجدول المحدد)
+            table.style.gridTemplateColumns = `repeat(2, 1fr)`;
+            
+            // رأس الجدول
+            const header1 = document.createElement('div');
+            header1.className = 'cell header';
+            header1.textContent = '×';
+            table.appendChild(header1);
+            
+            const header2 = document.createElement('div');
+            header2.className = 'cell header';
+            if (displayMode === 'numbers') {
+                header2.textContent = tableNumber;
+            } else if (displayMode === 'letters') {
+                header2.textContent = numberToLetters(tableNumber);
+            } else {
+                header2.innerHTML = `<div class="cell-number">${tableNumber}</div><div class="cell-letter">${numberToLetters(tableNumber)}</div>`;
+            }
+            table.appendChild(header2);
+            
+            // إنشاء صفوف الجدول المحدد
+            for (let i = 1; i <= currentTableSize; i++) {
+                const rowHeader = document.createElement('div');
+                rowHeader.className = 'cell row-header';
+                if (displayMode === 'numbers') {
+                    rowHeader.textContent = i;
+                } else if (displayMode === 'letters') {
+                    rowHeader.textContent = numberToLetters(i);
+                } else {
+                    rowHeader.innerHTML = `<div class="cell-number">${i}</div><div class="cell-letter">${numberToLetters(i)}</div>`;
+                }
+                table.appendChild(rowHeader);
+                
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                const value = i * tableNumber;
+                
+                if (displayMode === 'numbers') {
+                    cell.textContent = value;
+                } else if (displayMode === 'letters') {
+                    cell.textContent = numberToLetters(value);
+                } else {
+                    cell.innerHTML = `<div class="cell-number">${value}</div><div class="cell-letter">${numberToLetters(value)}</div>`;
+                }
+                
+                cell.onclick = function() {
+                    showMultiplication(i, tableNumber);
+                    if (speechEnabled) {
+                        speakNumber(value);
+                    }
+                };
+                table.appendChild(cell);
+            }
+            
+            // إظهار قسم جداول الضرب
+            document.getElementById('abjadSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'none';
+            document.getElementById('multiplicationSection').style.display = 'block';
+        }
+        
+        // تحديد جدول محدد في الجدول الكامل
+        function highlightSpecificTable() {
+            const specificInput = document.getElementById('specificTableInput');
+            const tableNumber = parseInt(specificInput.value);
+            
+            if (isNaN(tableNumber) || tableNumber < 1 || tableNumber > 100) {
+                alert("الرجاء إدخال رقم صحيح بين 1 و 100");
+                specificInput.focus();
+                return;
+            }
+            
+            highlightTable(tableNumber);
+        }
+        
+        // جداول سريعة
+        function quickSizes() {
+            const sizes = [5, 10, 12, 15, 20, 25, 30, 50];
+            const randomSize = sizes[Math.floor(Math.random() * sizes.length)];
+            document.getElementById('tableSizeInput').value = randomSize;
+            createCustomTable();
+        }
+        
+        // عرض جدول بحجم معين
+        function showTable(size) {
+            currentTableSize = size;
+            document.getElementById('tableSizeInput').value = size;
+            document.getElementById('abjadSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'none';
+            document.getElementById('multiplicationSection').style.display = 'block';
+            createTable(size);
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        // عرض قسم حاسبة الجمل
+        function showAbjadCalculator() {
+            document.getElementById('multiplicationSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'none';
+            document.getElementById('abjadSection').style.display = 'block';
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // حساب الجمل للقيمة الافتراضية
+            calculateAbjad();
+        }
+        
+        // عرض جدول الحروف أبجد
+        function showAbjadTable() {
+            document.getElementById('multiplicationSection').style.display = 'none';
+            document.getElementById('abjadSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'block';
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // إنشاء جدول الحروف
+            createAbjadTable();
+        }
+        
+        // عرض جدول قراءة الأرقام
+        function showNumberReadingTable() {
+            document.getElementById('multiplicationSection').style.display = 'none';
+            document.getElementById('abjadSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'block';
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // إنشاء جدول قراءة الأرقام
+            createNumberReadingTable();
+        }
+        
+        // عرض قسم استنطاق الأرقام الجديد
+        function showNumberSequence() {
+            document.getElementById('multiplicationSection').style.display = 'none';
+            document.getElementById('abjadSection').style.display = 'none';
+            document.getElementById('abjadTableSection').style.display = 'none';
+            document.getElementById('numberReadingSection').style.display = 'none';
+            document.getElementById('numberSequenceSection').style.display = 'block';
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.table-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // إنشاء تسلسل الأرقام الافتراضي
+            generateNumberSequence();
+        }
+        
+        // إنشاء جدول الحروف أبجد
+        function createAbjadTable() {
+            const table = document.getElementById('abjadTable');
+            table.innerHTML = '';
+            
+            // إنشاء رأس الجدول
+            const headerRow = document.createElement('tr');
+            const header1 = document.createElement('th');
+            header1.textContent = 'الحرف';
+            const header2 = document.createElement('th');
+            header2.textContent = 'القيمة';
+            headerRow.appendChild(header1);
+            headerRow.appendChild(header2);
+            table.appendChild(headerRow);
+            
+            // إضافة الحروف إلى الجدول
+            for (const [char, value] of Object.entries(abjadMap)) {
+                const row = document.createElement('tr');
+                const cell1 = document.createElement('td');
+                cell1.textContent = char;
+                const cell2 = document.createElement('td');
+                cell2.textContent = value;
+                row.appendChild(cell1);
+                row.appendChild(cell2);
+                table.appendChild(row);
+            }
+        }
+        
+        // إنشاء جدول قراءة الأرقام
+        function createNumberReadingTable() {
+            const table = document.getElementById('numberReadingTable');
+            table.innerHTML = '';
+            
+            // إنشاء رأس الجدول
+            const headerRow = document.createElement('tr');
+            const header1 = document.createElement('th');
+            header1.textContent = 'الرقم';
+            const header2 = document.createElement('th');
+            header2.textContent = 'القراءة';
+            headerRow.appendChild(header1);
+            headerRow.appendChild(header2);
+            table.appendChild(headerRow);
+            
+            // إضافة الأرقام إلى الجدول
+            for (let i = 0; i <= 20; i++) {
+                const row = document.createElement('tr');
+                const cell1 = document.createElement('td');
+                cell1.textContent = i;
+                const cell2 = document.createElement('td');
+                cell2.textContent = getNumberReading(i);
+                row.appendChild(cell1);
+                row.appendChild(cell2);
+                table.appendChild(row);
+            }
+            
+            // إضافة الأرقام المهمة الأخرى
+            const importantNumbers = [30, 40, 50, 60, 70, 80, 90, 100, 200, 1000];
+            for (const num of importantNumbers) {
+                const row = document.createElement('tr');
+                const cell1 = document.createElement('td');
+                cell1.textContent = num;
+                const cell2 = document.createElement('td');
+                cell2.textContent = getNumberReading(num);
+                row.appendChild(cell1);
+                row.appendChild(cell2);
+                table.appendChild(row);
+            }
+        }
+        
+        // إنشاء تسلسل الأرقام
+        function generateNumberSequence() {
+            const start = parseInt(document.getElementById('sequenceStart').value) || 1;
+            const end = parseInt(document.getElementById('sequenceEnd').value) || 10;
+            const columns = parseInt(document.getElementById('sequenceColumns').value) || 5;
+            
+            if (start > end) {
+                alert("يجب أن يكون الرقم الأول أصغر من الرقم الأخير");
+                return;
+            }
+            
+            if (columns < 1 || columns > 20) {
+                alert("عدد الأعمدة يجب أن يكون بين 1 و 20");
+                return;
+            }
+            
+            const table = document.getElementById('sequenceTable');
+            table.innerHTML = '';
+            
+            // حساب عدد الصفوف المطلوبة
+            const totalNumbers = end - start + 1;
+            const rows = Math.ceil(totalNumbers / columns);
+            
+            // تعيين عدد الأعمدة
+            table.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+            
+            // إنشاء الخلايا
+            for (let i = 0; i < rows * columns; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                const number = start + i;
+                if (number <= end) {
+                    if (displayMode === 'numbers') {
+                        cell.textContent = number;
+                    } else if (displayMode === 'letters') {
+                        cell.textContent = numberToLetters(number);
+                    } else {
+                        cell.innerHTML = `<div class="cell-number">${number}</div><div class="cell-letter">${numberToLetters(number)}</div>`;
+                    }
+                    
+                    cell.onclick = function() {
+                        if (speechEnabled) {
+                            speakNumber(number);
+                        }
+                    };
+                }
+                
+                table.appendChild(cell);
+            }
+        }
+        
+        // استنطاق تسلسل الأرقام
+        function speakSequence() {
+            const start = parseInt(document.getElementById('sequenceStart').value) || 1;
+            const end = parseInt(document.getElementById('sequenceEnd').value) || 10;
+            
+            if (start > end) {
+                alert("يجب أن يكون الرقم الأول أصغر من الرقم الأخير");
+                return;
+            }
+            
+            // استنطاق الأرقام بالتسلسل
+            let current = start;
+            const speakNext = () => {
+                if (current <= end) {
+                    speakNumber(current);
+                    current++;
+                    setTimeout(speakNext, 1500); // تأخير 1.5 ثانية بين الأرقام
+                }
+            };
+            
+            speakNext();
+        }
+        
+        // الحصول على قراءة الرقم بالعربية
+        function getNumberReading(number) {
+            if (numberReadingMap[number]) {
+                return numberReadingMap[number];
+            }
+            
+            // معالجة الأرقام من 21 إلى 99
+            if (number > 20 && number < 100) {
+                const tens = Math.floor(number / 10) * 10;
+                const units = number % 10;
+                if (units === 0) {
+                    return numberReadingMap[tens];
+                } else {
+                    return `${getNumberReading(units)} و ${getNumberReading(tens)}`;
+                }
+            }
+            
+            return "غير معروف";
+        }
+        
+        // وظيفة لتحديد جدول معين
+        function highlightTable(num) {
+            resetHighlight();
+            for (let i = 1; i <= currentTableSize; i++) {
+                const cell1 = document.getElementById(`cell-${num}-${i}`);
+                const cell2 = document.getElementById(`cell-${i}-${num}`);
+                
+                if (cell1) cell1.classList.add('highlight');
+                if (cell2) cell2.classList.add('highlight');
+            }
+        }
+        
+        // وظيفة لإعادة تعيين التحديد
+        function resetHighlight() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.classList.remove('highlight');
+            });
+        }
+        
+        // عرض نافذة الضرب مع حساب الجمل
+        function showMultiplication(a, b) {
+            const result = a * b;
+            document.getElementById('popupTitle').textContent = `جدول ضرب ${a}`;
+            document.getElementById('popupContent').textContent = `${a} × ${b} = ${result}`;
+            
+            // حساب الجمل للنتيجة
+            const abjadResult = calculateAbjadFromNumber(result);
+            document.getElementById('abjadCalculation').innerHTML = `<strong>حساب الجمل:</strong> ${abjadResult}`;
+            
+            document.getElementById('popup').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+        
+        // إغلاق نافذة البوب أب
+        function closePopup() {
+            document.getElementById('popup').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+        
+        // حساب الجمل من رقم (مصحح لقراءة من اليمين لليسار)
+        function calculateAbjadFromNumber(number) {
+            if (number === 0) return "صفر";
+            
+            let result = "";
+            let remaining = number;
+            
+            // فرز المفاتيح ترتيباً تنازلياً
+            const sortedKeys = Object.keys(reverseAbjadMap).map(Number).sort((a, b) => b - a);
+            
+            for (const value of sortedKeys) {
+                if (remaining >= value) {
+                    const count = Math.floor(remaining / value);
+                    remaining %= value;
+                    
+                    for (let i = 0; i < count; i++) {
+                        // إضافة الحرف في البداية لقراءة من اليمين لليسار
+                        result = reverseAbjadMap[value] + result;
+                    }
+                }
+            }
+            
+            return `${number} = ${result}`;
+        }
+        
+        // حساب الجمل من واجهة المستخدم
+        function calculateAbjad() {
+            const number = parseInt(document.getElementById('abjadNumber').value);
+            if (isNaN(number) || number < 1 || number > 1000) {
+                document.getElementById('abjadResult').textContent = "الرجاء إدخال رقم بين 1 و 1000";
+                return;
+            }
+            
+            const result = calculateAbjadFromNumber(number);
+            document.getElementById('abjadResult').textContent = result;
+        }
+        
+        // استخراج جدول الضرب
+        function exportTable() {
+            const tableType = document.getElementById('exportType').value;
+            const tableSize = parseInt(tableType);
+            
+            let tableHTML = `<h3>جدول الضرب ${tableType}</h3>`;
+            tableHTML += `<div style="display: grid; grid-template-columns: repeat(${tableSize + 1}, 1fr); gap: 2px; background-color: #ecf0f1; padding: 10px; border-radius: 8px;">`;
+            
+            // رؤوس الأعمدة
+            for (let i = 0; i <= tableSize; i++) {
+                tableHTML += `<div style="padding: 10px; text-align: center; background-color: #2c3e50; color: white; border-radius: 4px;">${i === 0 ? '×' : i}</div>`;
+            }
+            
+            // الصفوف
+            for (let i = 1; i <= tableSize; i++) {
+                // رأس الصف
+                tableHTML += `<div style="padding: 10px; text-align: center; background-color: #3498db; color: white; border-radius: 4px;">${i}</div>`;
+                
+                // خلايا الصف
+                for (let j = 1; j <= tableSize; j++) {
+                    tableHTML += `<div style="padding: 10px; text-align: center; background-color: white; border-radius: 4px; border: 1px solid #e0e0e0;">${i * j}</div>`;
+                }
+            }
+            
+            tableHTML += "</div>";
+            
+            document.getElementById('exportedTable').innerHTML = tableHTML;
+            document.getElementById('exportedTable').style.display = 'block';
+        }
+        
+        // طباعة الجدول
+        function printTable() {
+            const printContent = document.getElementById('exportedTable').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <html dir="rtl">
+                    <head>
+                        <title>جدول الضرب</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h3 { text-align: center; color: #2c3e50; }
+                        </style>
+                    </head>
+                    <body>
+                        ${printContent}
+                    </body>
+                </html>
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+            location.reload();
+        }
+        
+        // جزء التمرين
+        function generateQuestion() {
+            num1 = Math.floor(Math.random() * 12) + 1;
+            num2 = Math.floor(Math.random() * 12) + 1;
+            document.getElementById('num1').textContent = num1;
+            document.getElementById('num2').textContent = num2;
+            document.getElementById('answer').value = '';
+            document.getElementById('result').textContent = '';
+            document.getElementById('answer').focus();
+        }
+        
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answer').value);
+            const correctAnswer = num1 * num2;
+            const resultElement = document.getElementById('result');
+            
+            if (userAnswer === correctAnswer) {
+                resultElement.textContent = 'إجابة صحيحة! أحسنت!';
+                resultElement.className = 'result correct';
+            } else {
+                resultElement.textContent = `إجابة خاطئة. الإجابة الصحيحة هي ${correctAnswer}`;
+                resultElement.className = 'result incorrect';
+            }
+        }
+        
+        // وظائف استنطاق الأرقام
+        function toggleSpeech() {
+            speechEnabled = !speechEnabled;
+            const speechToggle = document.getElementById('speechToggle');
+            
+            if (speechEnabled) {
+                speechToggle.textContent = 'إلغاء تفعيل استنطاق الأرقام';
+                speechToggle.classList.add('active');
+            } else {
+                speechToggle.textContent = 'تفعيل استنطاق الأرقام';
+                speechToggle.classList.remove('active');
+            }
+        }
+        
+        function speakNumber(number) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance();
+                utterance.text = number.toString();
+                utterance.lang = 'ar-SA'; // اللغة العربية - السعودية
+                utterance.rate = 0.8; // سرعة الكلام
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('متصفحك لا يدعم خاصية استنطاق النص. يرجى استخدام متصفح حديث.');
+            }
+        }
+        
+        // وظائف التحريك والتكبير
+        function updateTransform() {
+            const container = document.getElementById('mainContainer');
+            container.style.transform = `
+                translate(${posX}px, ${posY}px) 
+                scale(${scale})
+            `;
+            updateZoomLevel();
+        }
+        
+        function zoomIn() {
+            if (scale < MAX_SCALE) {
+                scale += 0.1;
+                updateTransform();
+            }
+        }
+        
+        function zoomOut() {
+            if (scale > MIN_SCALE) {
+                scale -= 0.1;
+                updateTransform();
+            }
+        }
+        
+        function resetZoom() {
+            scale = 1;
+            posX = 0;
+            posY = 0;
+            updateTransform();
+        }
+        
+        function updateZoomLevel() {
+            const zoomLevel = document.getElementById('zoomLevel');
+            zoomLevel.textContent = `مستوى التكبير: ${Math.round(scale * 100)}%`;
+        }
+        
+        // إعداد السحب بالماوس
+        function setupDrag() {
+            const body = document.body;
+            const container = document.getElementById('mainContainer');
+            
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startX = e.clientX - posX;
+                startY = e.clientY - posY;
+                body.classList.add('grabbing');
+                e.preventDefault();
+            });
+            
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    posX = e.clientX - startX;
+                    posY = e.clientY - startY;
+                    updateTransform();
+                }
+            });
+            
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                body.classList.remove('grabbing');
+            });
+            
+            // دعم التكبير بالعجلة
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const delta = e.deltaY;
+                
+                // حساب عامل التكبير/التصغير
+                const zoomFactor = delta < 0 ? 1.1 : 0.9;
+                const newScale = scale * zoomFactor;
+                
+                // الحد الأدنى والأقصى للتكبير
+                if (newScale < MIN_SCALE || newScale > MAX_SCALE) return;
+                
+                scale = newScale;
+                updateTransform();
+            });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        window.onload = function() {
+            createTable(10);
+            generateQuestion();
+            calculateAbjad();
+            setupDrag();
+            updateZoomLevel();
+            
+            // إضافة مستمع حدث لإغلاق البوب أب عند النقر خارجها
+            document.getElementById('overlay').addEventListener('click', closePopup);
+            
+            // السماح بإدخال الأرقام في خانات الإدخال
+            document.getElementById('tableSizeInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    createCustomTable();
+                }
+            });
+            
+            document.getElementById('specificTableInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    showSpecificTable();
+                }
+            });
+            
+            document.getElementById('letterSpeechInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    convertToLetters();
+                }
+            });
+            
+            document.getElementById('sequenceStart').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateNumberSequence();
+                }
+            });
+            
+            document.getElementById('sequenceEnd').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateNumberSequence();
+                }
+            });
+            
+            document.getElementById('sequenceColumns').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateNumberSequence();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
